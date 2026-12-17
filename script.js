@@ -92,6 +92,7 @@ const EXAMS =
     }).join('');
     const missedN = EXAMS.reduce((a, e) => a + stats(e).wrong, 0);
     return `
+      <div class="side-head"><span>Menu</span><button class="icon-btn" type="button" data-act="menu-close" aria-label="Close menu">${ico('close')}</button></div>
       ${groups}
       <hr class="rule">
       <button class="tool" type="button" data-act="study" aria-pressed="${S.study}">${ico('eye')}Study mode<span class="switch" aria-hidden="true"></span></button>
@@ -303,8 +304,8 @@ const EXAMS =
     try { localStorage.removeItem(STORE); } catch (e) {}
     view = 'paper'; turnDir = 'prev'; closeMenu(); settingsOpen = false; render(); renderSettings(); say('Progress reset.');
   }
-  const openMenu = () => { document.body.classList.add('menu-open'); $('#menuBtn').setAttribute('aria-expanded', 'true'); $('#scrim').hidden = false; const f = $('.nav-item', el.side); f && f.focus(); };
-  function closeMenu() { document.body.classList.remove('menu-open'); $('#menuBtn').setAttribute('aria-expanded', 'false'); $('#scrim').hidden = true; }
+  const openMenu = () => { document.body.classList.add('menu-open'); $('#menuBtn').setAttribute('aria-expanded', 'true'); const f = $('.nav-item', el.side); f && f.focus(); };
+  function closeMenu() { document.body.classList.remove('menu-open'); if (!matchMedia('(min-width: 1100px)').matches) $('#menuBtn').setAttribute('aria-expanded', 'false'); }
 
   /* ---------- events ---------- */
   document.addEventListener('click', ev => {
@@ -321,6 +322,7 @@ const EXAMS =
     else if (a === 'reshuffle') { setShuffle(true); renderSettings('[data-act="reshuffle"]'); say('Questions shuffled.'); }
     else if (a === 'autonext') { S.autoNext = !S.autoNext; save(); renderSettings('[data-act="autonext"]'); }
     else if (a === 'settings-close') closeSettings();
+    else if (a === 'menu-close') { closeMenu(); $('#menuBtn').focus(); }
     else if (a === 'reset') resetAll();
     else if (a === 'again') again();
     else if (a === 'next') { setCur(cur() + 1); render(); }
@@ -354,7 +356,18 @@ const EXAMS =
   $('#settingsBtn').addEventListener('click', () => settingsOpen ? closeSettings() : openSettings());
   $('#setScrim').addEventListener('click', closeSettings);
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyPrefs);
-  $('#menuBtn').addEventListener('click', () => document.body.classList.contains('menu-open') ? closeMenu() : openMenu());
+  const wide = matchMedia('(min-width: 1100px)');
+  function applyRail() {
+    const hide = wide.matches && S.rail === false;
+    document.body.classList.toggle('rail-hidden', hide);
+    $('#menuBtn').setAttribute('aria-expanded', String(wide.matches ? !hide : document.body.classList.contains('menu-open')));
+  }
+  $('#menuBtn').addEventListener('click', () => {
+    if (wide.matches) { S.rail = S.rail === false; save(); applyRail(); }      // desktop: collapse / expand the side panel
+    else document.body.classList.contains('menu-open') ? closeMenu() : openMenu();   // phone and tablet: slide-over menu
+  });
+  wide.addEventListener('change', () => { closeMenu(); applyRail(); });
+  applyRail();
   $('#scrim').addEventListener('click', closeMenu);
 
   /* ---------- boot ---------- */
