@@ -8,7 +8,7 @@ const EXAMS =
 ;
 
 /* ===================================================================
-   APP — Paperwise Reviewer
+   APP — Finals Reviewer
    Views (centre sheet): paper | results | missed | notes
    State is saved in localStorage under STORE.
    =================================================================== */
